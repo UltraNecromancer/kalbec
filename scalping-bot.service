@@ -1,0 +1,73 @@
+# ================================================================
+#  SYSTEMD SERVICE FILE — Scalping Bot
+# ================================================================
+#
+# WHAT THIS DOES:
+#   systemd is Linux's "service manager". This file tells Linux:
+#   1. Run the bot automatically when the server starts
+#   2. If the bot crashes, restart it after 10 seconds
+#   3. Always keep it running — like a watchdog
+#
+# INSTALL (one-time):
+#   sudo cp scalping-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable scalping-bot      # start on boot
+#   sudo systemctl start scalping-bot       # start now
+#
+# USEFUL COMMANDS:
+#   sudo systemctl status scalping-bot      # is it running?
+#   sudo systemctl restart scalping-bot     # restart
+#   sudo systemctl stop scalping-bot        # stop
+#   sudo journalctl -u scalping-bot -f      # live logs
+#   sudo journalctl -u scalping-bot --since "1 hour ago"
+# ================================================================
+
+[Unit]
+Description=Bybit Scalping Bot (Break & Retest Strategy)
+After=network-online.target
+Wants=network-online.target
+
+# Wait for DNS to be available (important for API calls)
+After=systemd-resolved.service
+
+[Service]
+# Run as the 'ubuntu' user (default EC2 user), NOT root
+User=ubuntu
+Group=ubuntu
+
+# Working directory — where your bot files live
+WorkingDirectory=/home/ubuntu/scalping-bot
+
+# The actual command to run your bot
+# Uses the virtual environment's Python so dependencies are correct
+ExecStart=/home/ubuntu/scalping-bot/venv/bin/python main.py
+
+# RESTART POLICY:
+#   "on-failure" = only restart if the bot crashes (exit code != 0)
+#   This means if YOU stop it with !shutdown, it stays stopped
+#   But if it crashes from an unhandled exception, Linux restarts it
+Restart=on-failure
+RestartSec=10
+
+# Don't restart more than 5 times in 5 minutes
+# Prevents infinite crash loops from burning API rate limits
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Environment: ensure Python outputs logs immediately (no buffering)
+Environment=PYTHONUNBUFFERED=1
+
+# Give the bot 30 seconds to shut down gracefully
+# This allows graceful_shutdown() to cancel orders and close positions
+TimeoutStopSec=30
+
+# Send SIGTERM first (triggers graceful_shutdown), then SIGKILL after timeout
+KillSignal=SIGTERM
+
+# Log stdout/stderr to systemd journal (viewable with journalctl)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# Start when the server reaches "multi-user" mode (normal operation)
+WantedBy=multi-user.target

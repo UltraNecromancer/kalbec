@@ -1,0 +1,21 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# Environment & secrets
+.env
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+
+# Bot runtime files
+bot.log
+bot.log.*
+bot_state.json
+bot_state.json.tmp
+trades.csv
+
+# OS
+.DS_Store
+Thumbs.db

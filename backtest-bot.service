@@ -1,0 +1,47 @@
+# ================================================================
+#  SYSTEMD SERVICE FILE — Backtest Bot
+# ================================================================
+#
+# This runs backtest.py as a separate service alongside main.py.
+# Both bots use the same Discord token but respond to different
+# commands (!bt vs !start/!stop), so they don't conflict.
+#
+# INSTALL:
+#   sudo cp backtest-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable backtest-bot
+#   sudo systemctl start backtest-bot
+#
+# COMMANDS:
+#   sudo systemctl status backtest-bot
+#   sudo systemctl restart backtest-bot
+#   sudo systemctl stop backtest-bot
+#   sudo journalctl -u backtest-bot -f
+# ================================================================
+
+[Unit]
+Description=Backtest Bot (Discord !bt commands)
+After=network-online.target
+Wants=network-online.target
+After=systemd-resolved.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/scalping-bot
+ExecStart=/home/ubuntu/scalping-bot/venv/bin/python backtest.py
+
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+Environment=PYTHONUNBUFFERED=1
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

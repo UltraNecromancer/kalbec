@@ -1,0 +1,254 @@
+╔══════════════════════════════════════════════════════════════════╗
+║           SCALPING BOT — DAILY COMMAND REFERENCE                ║
+║              Keep this file handy on your desktop               ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. CONNECTING TO YOUR SERVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Open PowerShell on your PC and run:
+
+  ssh -i C:\Users\prashant\Downloads\scalping-bot.pem ubuntu@YOUR_SERVER_IP
+
+  → Connects you to your AWS server via SSH
+  → Replace YOUR_SERVER_IP with your EC2 public IP
+  → You MUST be connected via SSH to run server commands
+  → Your bot keeps running even after you disconnect
+
+
+  To disconnect from the server:
+
+  exit
+
+  → Safely closes your SSH session
+  → Does NOT stop the bots — they keep running
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  2. DISCORD COMMANDS — TRADING BOT (main.py)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Type these in your Discord trading channel:
+
+  !start          → Start trading (bot begins scanning for entries)
+  !stop           → Stop trading + close all positions + cancel orders
+  !status         → Show state: phase, CI, position, runner phase, EMAs
+  !balance        → Show USDT wallet balance
+  !pnl            → Daily PnL breakdown (wins, losses, win rate)
+  !trades         → Show last 5 trades from journal
+  !config         → Show all current configuration
+
+  TUNING COMMANDS:
+  !leverage <num> → Change leverage (e.g., !leverage 50)
+  !amount <num>   → Change margin per trade (e.g., !amount 20)
+  !tp <percent>   → Change TP1 trigger — 50% close (e.g., !tp 0.3)
+  !sl <percent>   → Change stop loss (e.g., !sl 1.5 for 1.5%)
+  !chop <value>   → Change CI threshold (e.g., !chop 45). Lower = stricter
+  !emadist <pct>  → Change EMA20 min distance (e.g., !emadist 0.3)
+  !timeout <sec>  → Change order fill timeout (e.g., !timeout 10)
+
+  POSITION COMMANDS:
+  !close          → Close current position (keep bot running)
+  !cancel         → Cancel pending order (keep bot running)
+  !reset          → Reset consecutive loss pause & daily counters
+  !uptime         → Show bot uptime & connection status
+  !commands       → Show all available commands
+
+  EXIT STRATEGY: Entry → SL only (no hardcoded TP)
+    → TP1: 50% closed at market when price drops TP% from entry
+    → SL moves to breakeven (entry price) — runner is risk-free
+    → Runner: remaining 50% exits when price touches EMA20
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. DISCORD COMMANDS — BACKTEST BOT (backtest.py)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Type these in your Discord trading channel:
+
+  !bt 7           → Backtest last 7 days with default TP/SL
+  !bt 30          → Backtest last 30 days
+  !bt 7 0.3 1.5   → Backtest 7 days with TP=0.3% and SL=1.5%
+  !bt trades 7    → Show individual trades from a 7-day backtest
+  !bt trades 30 2 → Show page 2 of trade log from 30-day backtest
+  !bt help        → Show all backtest commands
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. SERVER COMMANDS — CHECK BOT STATUS (via SSH)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  sudo systemctl status scalping-bot
+
+  → Shows if trading bot is running (look for "active (running)")
+
+
+  sudo systemctl status backtest-bot
+
+  → Shows if backtest bot is running
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. SERVER COMMANDS — VIEW LOGS (via SSH)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  sudo journalctl -u scalping-bot -f
+
+  → Watch LIVE trading bot logs (prices, entries, exits in real time)
+  → Press Ctrl+C to stop watching
+
+
+  sudo journalctl -u backtest-bot -f
+
+  → Watch LIVE backtest bot logs
+  → Press Ctrl+C to stop watching
+
+
+  sudo journalctl -u scalping-bot -n 50
+
+  → Show last 50 lines of trading bot logs
+  → Change 50 to any number you want
+
+
+  sudo journalctl -u scalping-bot --since "1 hour ago"
+
+  → Show trading bot logs from the last hour
+
+
+  sudo journalctl -u scalping-bot --since "2025-02-20 00:00:00"
+
+  → Show logs from a specific date/time
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  6. SERVER COMMANDS — STOP / START / RESTART BOTS (via SSH)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  sudo systemctl stop scalping-bot
+
+  → Stop the trading bot (won't auto-restart)
+
+
+  sudo systemctl start scalping-bot
+
+  → Start the trading bot
+
+
+  sudo systemctl restart scalping-bot
+
+  → Restart the trading bot (use after uploading new code)
+
+
+  sudo systemctl stop backtest-bot
+
+  → Stop the backtest bot
+
+
+  sudo systemctl start backtest-bot
+
+  → Start the backtest bot
+
+
+  sudo systemctl restart backtest-bot
+
+  → Restart the backtest bot
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  7. UPLOADING UPDATED CODE (from your Windows PC)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Run these from PowerShell on your PC (NOT from SSH):
+
+  Upload main.py:
+  scp -i C:\Users\prashant\Downloads\scalping-bot.pem "C:\Users\prashant\OneDrive\Desktop\MAIN\SCALPING BOT\main.py" ubuntu@YOUR_SERVER_IP:/home/ubuntu/scalping-bot/main.py
+
+  Upload backtest.py:
+  scp -i C:\Users\prashant\Downloads\scalping-bot.pem "C:\Users\prashant\OneDrive\Desktop\MAIN\SCALPING BOT\backtest.py" ubuntu@YOUR_SERVER_IP:/home/ubuntu/scalping-bot/backtest.py
+
+  Upload .env (if keys changed):
+  scp -i C:\Users\prashant\Downloads\scalping-bot.pem "C:\Users\prashant\OneDrive\Desktop\MAIN\SCALPING BOT\.env" ubuntu@YOUR_SERVER_IP:/home/ubuntu/scalping-bot/.env
+
+  → After uploading, SSH into server and restart:
+    sudo systemctl restart scalping-bot
+    sudo systemctl restart backtest-bot
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  8. AWS EC2 — STOP/START SERVER (from AWS Console)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  To STOP server (stop billing):
+  → AWS Console → EC2 → Instances → Check box → Instance state → Stop instance
+  → Billing stops. Disk charges only (~$0.64/month)
+
+  To START server (resume):
+  → AWS Console → EC2 → Instances → Check box → Instance state → Start instance
+  → Wait 30 sec → Check new Public IP → Bots auto-start
+
+  ⚠️ NEVER click "Terminate" — that deletes everything permanently!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  9. EMERGENCY COMMANDS (via SSH)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Kill ALL Python processes (nuclear option):
+
+  sudo pkill -f python
+
+  → Kills both bots immediately
+  → Use only if bots are stuck or unresponsive
+
+
+  Check disk space:
+
+  df -h
+
+  → Shows how much storage is used/free
+
+
+  Check memory usage:
+
+  free -h
+
+  → Shows RAM usage (t3.micro has 1GB)
+
+
+  Check what's running:
+
+  ps aux | grep python
+
+  → Lists all running Python processes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  10. PRECAUTIONS & SAFETY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✅ DO:
+  • Monitor Discord for hourly heartbeats
+  • Check bot status after server restart
+  • Keep your .pem file backed up safely
+  • Set AWS billing alert ($20/month budget)
+  • Start with small amounts until confident
+
+  ❌ DON'T:
+  • Don't share .env or .pem with anyone
+  • Don't click "Terminate" on EC2 (use "Stop" instead)
+  • Don't delete scalping-bot.pem (you can never get it back)
+  • Don't open SSH to 0.0.0.0/0 (keep it restricted to your IP)
+  • Don't ignore missing heartbeats — SSH in and check
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MONTHLY COST BREAKDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  t3.micro (running):     ~$7.50/month
+  Storage (8GB):          ~$0.64/month
+  Network:                ~$1-2/month
+  TOTAL (running):        ~$9-10/month
+  TOTAL (stopped):        ~$0.64/month (disk only)

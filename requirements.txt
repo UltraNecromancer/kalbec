@@ -1,0 +1,5 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+pybit==5.14.0
+discord.py==2.3.2
+python-dotenv==1.0.1
+audioop-lts==0.2.1
